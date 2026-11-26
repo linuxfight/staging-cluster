@@ -16,6 +16,6 @@ spec:
     spec:
       containers:
         - name: nginx
-          image: ghcr.io/linuxfight/website:1.0.0
+          image: ghcr.io/linuxfight/website:2.0.0
           ports:
             - containerPort: 80

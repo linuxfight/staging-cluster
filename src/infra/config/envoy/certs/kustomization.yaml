@@ -4,5 +4,6 @@ resources:
   - authelia.yaml
   - flux.yaml
   - forgejo.yaml
+  - memos.yaml
   - vaultwarden.yaml
   - website.yaml

@@ -3,5 +3,6 @@ kind: Kustomization
 resources:
   - authelia.yaml
   - forgejo.yaml
+  - memos.yaml
   - vaultwarden.yaml
   - website.yaml

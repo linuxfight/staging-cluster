@@ -99,6 +99,28 @@ spec:
               - 'introspection'
 
           clients:
+            - client_id: 'ah8YHxL3fRuEx1nm68n1OOxUqURphNrmGwiSAkKmvqhi_TcWiNUczsRJn0RtA3eQlUVEILAK'
+              client_name: 'Memos'
+              client_secret:
+                path: '/secrets/authelia-secrets/oidc.clients.memos.client_secret'
+              public: false
+              authorization_policy: 'two_factor'
+              require_pkce: true
+              pkce_challenge_method: 'S256'
+              redirect_uris:
+                - 'https://tasks.lxft.dev/auth/callback'
+              scopes:
+                - 'openid'
+                - 'profile'
+                - 'email'
+              response_types:
+                - 'code'
+              grant_types:
+                - 'authorization_code'
+              access_token_signed_response_alg: 'none'
+              userinfo_signed_response_alg: 'none'
+              token_endpoint_auth_method: 'client_secret_basic'
+
             - client_id: 'bBivlh4mLunXnf~nfxi_nR5~grp.HcN5CNsKclX.Jwm8F530RstTwUtiqrO2kJCTUMezk6SJ'
               client_name: 'Vaultwarden'
               client_secret:
@@ -235,6 +257,8 @@ spec:
               path: 'oidc.hmac_secret'
             - key: 'oidc.jwk.main.pem'
               path: 'oidc.jwk.main.pem'
+            - key: 'oidc.clients.memos.client_secret'
+              path: 'oidc.clients.memos.client_secret'
             - key: 'oidc.clients.forgejo.client_secret'
               path: 'oidc.clients.forgejo.client_secret'
             - key: 'oidc.clients.vaultwarden.client_secret'

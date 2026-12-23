@@ -1,0 +1,117 @@
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: memos
+  namespace: memos
+spec:
+  interval: 30m
+  install:
+    remediation:
+      retries: 3
+  upgrade:
+    remediation:
+      retries: 3
+  chart:
+    spec:
+      chart: ./charts/memos
+      sourceRef:
+        kind: GitRepository
+        name: memos-helm
+        namespace: flux-system
+
+  values:
+    replicaCount: 1
+
+    instanceUrl: https://tasks.lxft.dev
+
+    # CNPG сам создаёт секрет memos-cnpg-app; ключ uri - готовая строка подключения
+    database:
+      driver: postgres
+      existingSecret:
+        name: memos-cnpg-app
+        key: uri
+
+    # Вложения, которые хранятся на диске
+    persistence:
+      enabled: true
+      storageClass: local-path
+      size: 5Gi
+
+    httpRoute:
+      enabled: true
+      parentRefs:
+        - name: kube-gateway
+          namespace: envoy-gateway
+          sectionName: https-tasks
+      hostnames:
+        - tasks.lxft.dev
+
+    config:
+      apply: startup
+      files:
+        instance.json:
+          instanceSettings:
+            - name: instance/settings/GENERAL
+              generalSetting:
+                # false: иначе Memos не создаст аккаунт при первом входе через SSO
+                disallowUserRegistration: false
+                # обычные пользователи входят только через Authelia
+                disallowPasswordAuth: true
+
+          identityProviders:
+            - name: identity-providers/authelia
+              type: OAUTH2
+              title: Authelia
+              config:
+                oauth2Config:
+                  clientId: ${env:MEMOS_OIDC_CLIENT_ID}
+                  clientSecret: ${env:MEMOS_OIDC_CLIENT_SECRET}
+                  authUrl: https://id.lxft.dev/api/oidc/authorization
+                  tokenUrl: https://id.lxft.dev/api/oidc/token
+                  userInfoUrl: https://id.lxft.dev/api/oidc/userinfo
+                  scopes:
+                    - openid
+                    - profile
+                    - email
+                  fieldMapping:
+                    identifier: preferred_username
+                    displayName: name
+                    email: email
+
+          # Администратор: вход через Authelia, запасной вход по паролю на /auth/admin
+          users:
+            - name: users/admin
+              username: admin
+              role: ADMIN
+              password: ${env:MEMOS_ADMIN_PASSWORD}
+          # Привязывает твой логин Authelia к admin, иначе первый вход через SSO
+          # создал бы отдельного обычного пользователя
+          linkedIdentities:
+            - name: users/admin/linkedIdentities/authelia
+              externalUid: ${env:MEMOS_ADMIN_SSO_USER}
+          lifecycle:
+            - resource: users/admin
+              preventDestroy: true
+              writeOnlyVersion: 1
+
+    extraEnv:
+      - name: MEMOS_OIDC_CLIENT_ID
+        valueFrom:
+          secretKeyRef:
+            name: memos-secrets
+            key: oidc-client-id
+      - name: MEMOS_OIDC_CLIENT_SECRET
+        valueFrom:
+          secretKeyRef:
+            name: memos-secrets
+            key: oidc-client-secret
+      - name: MEMOS_ADMIN_PASSWORD
+        valueFrom:
+          secretKeyRef:
+            name: memos-secrets
+            key: admin-password
+      - name: MEMOS_ADMIN_SSO_USER
+        valueFrom:
+          secretKeyRef:
+            name: memos-secrets
+            key: admin-sso-user

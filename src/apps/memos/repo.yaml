@@ -1,0 +1,15 @@
+# Чарт не публикуется в Helm/OCI-реестре: README предлагает ставить его из git.
+# Тегов в репозитории нет, поэтому версия закреплена коммитом (чарт 1.0.0, Memos 26.11.2).
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: GitRepository
+metadata:
+  name: memos-helm
+  namespace: flux-system
+spec:
+  interval: 1h
+  url: https://github.com/usememos/helm
+  ref:
+    commit: d3ecb9998ebff1ed01797ddb03521c0896b3664d
+  ignore: |
+    /*
+    !/charts

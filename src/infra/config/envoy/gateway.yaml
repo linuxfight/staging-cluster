@@ -65,3 +65,15 @@ spec:
         mode: Terminate
         certificateRefs:
           - name: vaultwarden-tls
+
+    - name: https-tasks
+      port: 443
+      protocol: HTTPS
+      hostname: tasks.lxft.dev
+      allowedRoutes:
+        namespaces:
+          from: All
+      tls:
+        mode: Terminate
+        certificateRefs:
+          - name: memos-tls
